@@ -17,6 +17,15 @@ for comparing controls. Built as a B.Tech major project (Cyber Group 2).
 
 ---
 
+## Two-minute evidence walkthrough
+
+1. Review the architecture below and the [evidence and control matrix](docs/evidence/README.md): rule mappings and declared controls are not measured outcomes.
+2. Read the [synthetic incident walkthrough](docs/incident/README.md) and follow its sample event IDs to the fixture.
+3. Generate a local demo with `python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json`, open [the offline dashboard](dashboard/index.html), and select the generated file. Filter the timeline by rule, severity or technique.
+
+The demo is synthetic. No real alert coverage or blocked-objective rate is
+established by these records. See the [validation commands and limitations](docs/evidence/README.md#offline-validation-and-dashboard).
+
 ## What it demonstrates
 
 The repository describes a vulnerable baseline and a hardened configuration for
