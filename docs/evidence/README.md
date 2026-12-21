@@ -100,3 +100,28 @@ captures or run the lab. The sample produces two runs with two and one unique
 alerts, respectively. Control outcomes are unavailable in this export until
 independently evidenced outcome records are integrated. Do not commit private
 inputs or generated summaries.
+
+## Offline validation and dashboard
+
+From the repository root, run:
+
+```bash
+python -m unittest discover -s tests -v
+node tests/dashboard.test.js
+python tools/check_evidence.py
+python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json
+```
+
+The evidence checker prints `Evidence links and custom rule references passed`
+when its checked local paths and fixture rule IDs are valid. It checks path
+existence, not Markdown anchors or external sites. Open
+[the dashboard](../../dashboard/index.html) locally and select `summary.json`.
+The sample has two baseline alerts and one hardened alert after deduplication;
+all are synthetic. The filterable timeline and overview require no server.
+Control comparison data is not yet connected to the export. Browser accessibility,
+mobile behavior and screenshots have not yet been verified.
+
+The root offline validation workflow runs the first three checks without running
+the lab. A successful workflow was observed for commit `2155e58`; check the
+current commit's Actions run separately. The nested DevSecOps workflow is not
+activated by this workflow.
