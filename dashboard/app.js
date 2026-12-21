@@ -110,6 +110,9 @@ if (typeof document !== "undefined") {
       if (!count) return;
       const button = document.createElement("button"); button.type = "button";
       button.textContent = "Severity " + severity + ": " + count;
+      const meter = document.createElement("progress"); meter.max = events.length; meter.value = count;
+      meter.setAttribute("aria-label", "Severity " + severity + ": " + count + " of " + events.length + " alerts");
+      button.appendChild(meter);
       button.addEventListener("click", () => { document.getElementById("severity").value = String(severity); renderTimeline(); });
       severityChart.appendChild(button);
     });

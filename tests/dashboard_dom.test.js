@@ -11,6 +11,7 @@ class Element {
   get textContent() { return this._text + this.children.map(child => child.textContent).join(""); }
   appendChild(child) { this.children.push(child); return child; }
   replaceChildren() { this.children = []; this._text = ""; this.selectedIndex = 0; }
+  setAttribute(name, value) { this[name] = value; }
   addEventListener(name, callback) { this.listeners[name] = callback; }
   get options() { return this.children; }
   get value() { return this.tag === "select" ? (this.children[this.selectedIndex]?.value || "") : this._value; }
