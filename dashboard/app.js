@@ -46,6 +46,11 @@ function filterEvents(events, filters) {
     (!filters.rule || event.rule_id === filters.rule) &&
     (!filters.technique || (event.technique_ids || []).includes(filters.technique)));
 }
+function severityDistribution(events) {
+  const counts = Array(16).fill(0);
+  for (const event of events) counts[event.severity]++;
+  return counts;
+}
 function compareOutcomes(baseline, hardened) {
   const left = new Map((baseline?.control_outcomes?.objectives || []).map(entry => [entry.objective, entry]));
   const right = new Map((hardened?.control_outcomes?.objectives || []).map(entry => [entry.objective, entry]));
@@ -53,7 +58,7 @@ function compareOutcomes(baseline, hardened) {
     objective, baseline: left.get(objective) || null, hardened: right.get(objective) || null
   }));
 }
-if (typeof module !== "undefined") module.exports = { validateSummary, filterEvents, compareOutcomes };
+if (typeof module !== "undefined") module.exports = { validateSummary, filterEvents, compareOutcomes, severityDistribution };
 if (typeof document !== "undefined") {
   const input = document.getElementById("summary");
   const status = document.getElementById("status");
@@ -61,6 +66,10 @@ if (typeof document !== "undefined") {
   const timeline = document.getElementById("timeline");
   const timelineStatus = document.getElementById("timeline-status");
   const filters = document.getElementById("filters");
+  const activeSelect = document.getElementById("active-run");
+  const coverage = document.getElementById("coverage");
+  const severityChart = document.getElementById("severity-chart");
+  const incidentSummary = document.getElementById("incident-summary");
   const baselineSelect = document.getElementById("baseline-run");
   const hardenedSelect = document.getElementById("hardened-run");
   const comparison = document.getElementById("comparison");
@@ -73,6 +82,48 @@ if (typeof document !== "undefined") {
     element.textContent = value;
     parent.appendChild(element);
   };
+  function renderActiveRun() {
+    overview.replaceChildren(); severityChart.replaceChildren();
+    const run = runs.find(item => item.run_id === activeSelect.value);
+    if (!run) {
+      events = []; coverage.textContent = "No run selected."; incidentSummary.textContent = "No run selected.";
+      renderTimeline(); return;
+    }
+    events = run.timeline;
+    const card = document.createElement("article");
+    line(card, "h3", run.run_id);
+    line(card, "p", "Alerts: " + run.alert_count);
+    const outcome = run.control_outcomes;
+    if (outcome) {
+      line(card, "p", "Planned: " + outcome.planned_count + "; blocked: " + outcome.counts.blocked + "; allowed: " + outcome.counts.allowed + "; inconclusive: " + outcome.counts.inconclusive + "; untested: " + outcome.counts.untested);
+    } else line(card, "p", "Control outcomes: unavailable");
+    overview.appendChild(card);
+    coverage.replaceChildren();
+    line(coverage, "p", "Observed techniques: " + run.techniques.observed_ids.length + "; expected denominator: " + (run.techniques.expected_ids?.length || "unavailable") + ". Select a technique to filter the timeline.");
+    for (const technique of run.techniques.observed_ids) {
+      const button = document.createElement("button"); button.type = "button"; button.textContent = technique;
+      button.addEventListener("click", () => { document.getElementById("technique").value = technique; renderTimeline(); });
+      coverage.appendChild(button);
+    }
+    incidentSummary.textContent = run.alert_count + " unique alerts in " + run.run_id + ". Review timeline and evidence references below; a rule mapping alone does not prove an incident.";
+    severityDistribution(events).forEach((count, severity) => {
+      if (!count) return;
+      const button = document.createElement("button"); button.type = "button";
+      button.textContent = "Severity " + severity + ": " + count;
+      button.addEventListener("click", () => { document.getElementById("severity").value = String(severity); renderTimeline(); });
+      severityChart.appendChild(button);
+    });
+    if (!events.length) severityChart.textContent = "No alerts in this run.";
+    renderTimeline();
+  }
+  function populateActiveRun() {
+    activeSelect.replaceChildren();
+    const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Select a run"; activeSelect.appendChild(empty);
+    for (const run of runs) { const option = document.createElement("option"); option.value = run.run_id; option.textContent = run.run_id; activeSelect.appendChild(option); }
+    if (runs.length) activeSelect.selectedIndex = 1;
+    renderActiveRun();
+  }
+  activeSelect.addEventListener("change", renderActiveRun);
   function renderComparison() {
     comparison.replaceChildren();
     const baseline = runs.find(run => run.run_id === baselineSelect.value);
@@ -124,6 +175,7 @@ if (typeof document !== "undefined") {
     events = [];
     runs = [];
     populateComparison();
+    populateActiveRun();
     timelineStatus.textContent = "Loading...";
     status.textContent = "Loading...";
     try {
@@ -133,16 +185,7 @@ if (typeof document !== "undefined") {
       status.textContent = data.source_label + (data.runs.length ? "" : " - no runs");
       runs = data.runs;
       populateComparison();
-      events = data.runs.flatMap(run => run.timeline);
-      renderTimeline();
-      for (const run of data.runs) {
-        const card = document.createElement("article");
-        line(card, "h2", run.run_id);
-        line(card, "p", "Alerts: " + run.alert_count);
-        line(card, "p", "Observed techniques: " + (run.techniques.observed_ids.join(", ") || "none"));
-        line(card, "p", run.control_outcomes ? "Control outcomes: " + run.control_outcomes.scenario : "Control outcomes: unavailable");
-        overview.appendChild(card);
-      }
+      populateActiveRun();
     } catch (_) {
       if (currentRequest !== requestId) return;
       overview.replaceChildren();
@@ -150,6 +193,7 @@ if (typeof document !== "undefined") {
       events = [];
       runs = [];
       populateComparison();
+      populateActiveRun();
       timelineStatus.textContent = "No timeline available.";
       status.textContent = "Unable to read summary. Check the file and schema version.";
     }

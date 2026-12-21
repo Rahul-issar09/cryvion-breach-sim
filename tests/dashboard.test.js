@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { validateSummary, filterEvents, compareOutcomes } = require("../dashboard/app.js");
+const { validateSummary, filterEvents, compareOutcomes, severityDistribution } = require("../dashboard/app.js");
 const valid = {schema_version: 1, source_label: "Synthetic", runs: [{run_id: "sample", alert_count: 0, techniques: {observed_ids: []}, timeline: [], control_outcomes: null}]};
 assert.equal(validateSummary(valid), valid);
 for (const value of [null, {}, {...valid, schema_version: 2}, {...valid, runs: [{...valid.runs[0], alert_count: 1}]}]) {
@@ -25,3 +25,8 @@ assert.equal(compared.length, 2);
 assert.equal(compared[0].baseline.evidence_id, "sample");
 assert.equal(compared[0].hardened, null);
 assert.equal(compareOutcomes(null, null).length, 0);
+
+const distribution = severityDistribution([{severity: 4}, {severity: 4}, {severity: 10}]);
+assert.equal(distribution[4], 2);
+assert.equal(distribution[10], 1);
+assert.equal(severityDistribution([]).reduce((a, b) => a + b, 0), 0);

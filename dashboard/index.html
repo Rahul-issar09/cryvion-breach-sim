@@ -14,7 +14,11 @@
     <label for="summary">Summary JSON</label>
     <input id="summary" type="file" accept="application/json,.json">
     <p id="status" role="status">Choose a summary to begin.</p>
+    <label for="active-run">Investigation run</label><select id="active-run"></select>
     <section id="overview" aria-label="Run overview"></section>
+    <h2>MITRE ATT&amp;CK coverage</h2><div id="coverage" class="chart">Select a run to view observed techniques.</div>
+    <h2>Severity distribution</h2><p>Choose a severity to filter the investigation timeline.</p><div id="severity-chart" class="chart"></div>
+    <h2>Incident summary</h2><p id="incident-summary">No run selected.</p>
     <h2>Control comparison</h2>
     <label for="baseline-run">Baseline run</label><select id="baseline-run"></select>
     <label for="hardened-run">Hardened run</label><select id="hardened-run"></select>
