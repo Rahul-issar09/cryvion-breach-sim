@@ -43,3 +43,20 @@ A downstream stage that was never reached is untested, not independently blocked
 Before promoting a claim, supply sanitized evidence with a run ID, UTC time,
 relevant rule or control, evidence reference and recorded outcome. Keep raw
 captures, credentials and private identifiers out of this repository.
+
+## Custom Wazuh rule mappings
+
+These are explicit mappings in [local_rules.xml](../../detection/wazuh/rules/local_rules.xml),
+not evidence that the rules fired. Rule 100100 is the decoded-event base rule;
+100115 supplies login context without an explicit technique ID. T1110 appears
+in two rules but counts once when considering distinct configured IDs.
+
+| Rule ID | Description | Explicit ATT&CK technique | Source |
+|---|---|---|---|
+| 100100 | CryvionPortal security event (base) | None | [XML](../../detection/wazuh/rules/local_rules.xml) |
+| 100110 | SQL injection attempt | T1190 | [XML](../../detection/wazuh/rules/local_rules.xml) |
+| 100111 | OS command injection / RCE | T1059 | [XML](../../detection/wazuh/rules/local_rules.xml) |
+| 100112 | Failed login | T1110 | [XML](../../detection/wazuh/rules/local_rules.xml) |
+| 100113 | Repeated failed logins | T1110 | [XML](../../detection/wazuh/rules/local_rules.xml) |
+| 100114 | File upload / possible web shell | T1505 | [XML](../../detection/wazuh/rules/local_rules.xml) |
+| 100115 | Successful login (context) | None | [XML](../../detection/wazuh/rules/local_rules.xml) |
