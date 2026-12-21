@@ -15,6 +15,11 @@
     <input id="summary" type="file" accept="application/json,.json">
     <p id="status" role="status">Choose a summary to begin.</p>
     <section id="overview" aria-label="Run overview"></section>
+    <h2>Control comparison</h2>
+    <label for="baseline-run">Baseline run</label><select id="baseline-run"></select>
+    <label for="hardened-run">Hardened run</label><select id="hardened-run"></select>
+    <p id="comparison-status" role="status">Load a summary to compare outcomes.</p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Objective</th><th scope="col">Baseline / evidence</th><th scope="col">Hardened / evidence</th></tr></thead><tbody id="comparison"></tbody></table></div>
     <h2>Security timeline</h2>
     <form id="filters">
       <label for="severity">Severity (exact)</label><input id="severity" type="number" min="0" max="15">

@@ -46,7 +46,14 @@ function filterEvents(events, filters) {
     (!filters.rule || event.rule_id === filters.rule) &&
     (!filters.technique || (event.technique_ids || []).includes(filters.technique)));
 }
-if (typeof module !== "undefined") module.exports = { validateSummary, filterEvents };
+function compareOutcomes(baseline, hardened) {
+  const left = new Map((baseline?.control_outcomes?.objectives || []).map(entry => [entry.objective, entry]));
+  const right = new Map((hardened?.control_outcomes?.objectives || []).map(entry => [entry.objective, entry]));
+  return [...new Set([...left.keys(), ...right.keys()])].sort().map(objective => ({
+    objective, baseline: left.get(objective) || null, hardened: right.get(objective) || null
+  }));
+}
+if (typeof module !== "undefined") module.exports = { validateSummary, filterEvents, compareOutcomes };
 if (typeof document !== "undefined") {
   const input = document.getElementById("summary");
   const status = document.getElementById("status");
@@ -54,6 +61,11 @@ if (typeof document !== "undefined") {
   const timeline = document.getElementById("timeline");
   const timelineStatus = document.getElementById("timeline-status");
   const filters = document.getElementById("filters");
+  const baselineSelect = document.getElementById("baseline-run");
+  const hardenedSelect = document.getElementById("hardened-run");
+  const comparison = document.getElementById("comparison");
+  const comparisonStatus = document.getElementById("comparison-status");
+  let runs = [];
   let events = [];
   let requestId = 0;
   const line = (parent, tag, value) => {
@@ -61,6 +73,36 @@ if (typeof document !== "undefined") {
     element.textContent = value;
     parent.appendChild(element);
   };
+  function renderComparison() {
+    comparison.replaceChildren();
+    const baseline = runs.find(run => run.run_id === baselineSelect.value);
+    const hardened = runs.find(run => run.run_id === hardenedSelect.value);
+    const rows = compareOutcomes(baseline, hardened);
+    comparisonStatus.textContent = baseline && hardened ? "Comparing selected runs." : "Select both scenarios; missing observations remain unavailable.";
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      line(tr, "th", row.objective);
+      for (const entry of [row.baseline, row.hardened]) {
+        line(tr, "td", entry ? entry.outcome + " / " + (entry.evidence_id || "no evidence reference") : "Not planned or unavailable");
+      }
+      comparison.appendChild(tr);
+    }
+  }
+  function populateComparison() {
+    for (const [select, scenario] of [[baselineSelect, "baseline"], [hardenedSelect, "hardened"]]) {
+      select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = ""; placeholder.textContent = "Select " + scenario + " run"; select.appendChild(placeholder);
+      for (const run of runs.filter(run => run.control_outcomes?.scenario === scenario)) {
+        const option = document.createElement("option");
+        option.value = run.run_id; option.textContent = run.run_id; select.appendChild(option);
+      }
+      if (select.options.length === 2) select.selectedIndex = 1;
+    }
+    renderComparison();
+  }
+  baselineSelect.addEventListener("change", renderComparison);
+  hardenedSelect.addEventListener("change", renderComparison);
   function renderTimeline() {
     timeline.replaceChildren();
     const found = filterEvents(events, {severity: filters.severity.value, rule: filters.rule.value, technique: filters.technique.value});
@@ -80,6 +122,8 @@ if (typeof document !== "undefined") {
     overview.replaceChildren();
     timeline.replaceChildren();
     events = [];
+    runs = [];
+    populateComparison();
     timelineStatus.textContent = "Loading...";
     status.textContent = "Loading...";
     try {
@@ -87,6 +131,8 @@ if (typeof document !== "undefined") {
       const data = validateSummary(JSON.parse(await input.files[0].text()));
       if (currentRequest !== requestId) return;
       status.textContent = data.source_label + (data.runs.length ? "" : " - no runs");
+      runs = data.runs;
+      populateComparison();
       events = data.runs.flatMap(run => run.timeline);
       renderTimeline();
       for (const run of data.runs) {
@@ -102,6 +148,8 @@ if (typeof document !== "undefined") {
       overview.replaceChildren();
       timeline.replaceChildren();
       events = [];
+      runs = [];
+      populateComparison();
       timelineStatus.textContent = "No timeline available.";
       status.textContent = "Unable to read summary. Check the file and schema version.";
     }
