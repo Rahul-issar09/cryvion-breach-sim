@@ -5,16 +5,22 @@ from pathlib import Path
 
 from .coverage import technique_coverage
 from .timeline import normalize_timeline
+from .outcomes import summarize_outcomes
 
 
 def build_summary(data):
     events = normalize_timeline(data)
     runs = []
-    for run_id in sorted({event["run_id"] for event in events}):
+    controls = {run["run_id"]: run for run in data.get("control_runs", [])}
+    for run_id in sorted({event["run_id"] for event in events} | controls.keys()):
         timeline = [event for event in events if event["run_id"] == run_id]
+        control = controls.get(run_id)
+        outcomes = summarize_outcomes(control["objectives"], control["records"]) if control else None
+        if outcomes is not None:
+            outcomes["scenario"] = control["scenario"]
         runs.append({"run_id": run_id, "alert_count": len(timeline),
                      "techniques": technique_coverage(timeline), "timeline": timeline,
-                     "control_outcomes": None})
+                     "control_outcomes": outcomes})
     return {"schema_version": 1, "source_label": data["source_label"], "runs": runs}
 
 

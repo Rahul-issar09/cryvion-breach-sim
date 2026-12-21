@@ -15,3 +15,7 @@ assert.equal(filterEvents(events, {severity: "", rule: "", technique: ""}).lengt
 assert.throws(() => validateSummary({...valid, runs: [{...valid.runs[0], alert_count: 1, timeline: [null]}]}));
 const markup = "<img src=x onerror=alert(1)>";
 assert.equal(validateSummary({...valid, source_label: markup}).source_label, markup);
+
+const outcome = {scenario: "hardened", planned_count: 1, blocked_fraction: 1, counts: {blocked: 1, allowed: 0, inconclusive: 0, untested: 0}, objectives: [{objective: "one", outcome: "blocked", evidence_id: "sample", independent: true}]};
+assert.equal(validateSummary({...valid, runs: [{...valid.runs[0], control_outcomes: outcome}]}).runs[0].control_outcomes, outcome);
+assert.throws(() => validateSummary({...valid, runs: [{...valid.runs[0], control_outcomes: {...outcome, objectives: [{...outcome.objectives[0], evidence_id: ""}]}}]}));

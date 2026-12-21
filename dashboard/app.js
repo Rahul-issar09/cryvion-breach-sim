@@ -1,5 +1,24 @@
 "use strict";
 
+function validateOutcomes(value) {
+  if (value === null) return;
+  if (!value || typeof value !== "object" || !["baseline", "hardened"].includes(value.scenario) ||
+      !Array.isArray(value.objectives) || value.objectives.length === 0 ||
+      !value.counts || value.planned_count !== value.objectives.length) throw new Error("Invalid outcomes");
+  const counts = {blocked: 0, allowed: 0, inconclusive: 0, untested: 0};
+  const seen = new Set();
+  for (const entry of value.objectives) {
+    if (!entry || typeof entry.objective !== "string" || !entry.objective || seen.has(entry.objective) ||
+        !Object.hasOwn(counts, entry.outcome) || typeof entry.evidence_id !== "string" ||
+        typeof entry.independent !== "boolean" ||
+        (["blocked", "allowed"].includes(entry.outcome) && (!entry.evidence_id || !entry.independent))) throw new Error("Invalid outcomes");
+    seen.add(entry.objective);
+    counts[entry.outcome]++;
+  }
+  if (Object.keys(counts).some(key => value.counts[key] !== counts[key]) ||
+      value.blocked_fraction !== counts.blocked / value.planned_count) throw new Error("Invalid outcomes");
+}
+
 function validateSummary(data) {
   if (!data || typeof data !== "object" || data.schema_version !== 1 ||
       typeof data.source_label !== "string" || !Array.isArray(data.runs)) throw new Error("Invalid summary");
@@ -7,7 +26,8 @@ function validateSummary(data) {
     if (!run || typeof run.run_id !== "string" || !Number.isInteger(run.alert_count) ||
         run.alert_count < 0 || !run.techniques || !Array.isArray(run.techniques.observed_ids) ||
         !run.techniques.observed_ids.every(id => typeof id === "string") || !Array.isArray(run.timeline) ||
-        run.timeline.length !== run.alert_count || run.control_outcomes !== null) throw new Error("Invalid summary");
+        run.timeline.length !== run.alert_count) throw new Error("Invalid summary");
+    validateOutcomes(run.control_outcomes);
     for (const event of run.timeline) {
       if (!event || typeof event !== "object" || event.run_id !== run.run_id ||
           typeof event.event_id !== "string" || typeof event.timestamp !== "string" ||
@@ -74,7 +94,7 @@ if (typeof document !== "undefined") {
         line(card, "h2", run.run_id);
         line(card, "p", "Alerts: " + run.alert_count);
         line(card, "p", "Observed techniques: " + (run.techniques.observed_ids.join(", ") || "none"));
-        line(card, "p", "Control outcomes: unavailable");
+        line(card, "p", run.control_outcomes ? "Control outcomes: " + run.control_outcomes.scenario : "Control outcomes: unavailable");
         overview.appendChild(card);
       }
     } catch (_) {

@@ -97,8 +97,8 @@ python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json
 The fixture is illustrative and contains no observed lab evidence. The command
 accepts only explicitly supplied sanitized alert JSON; it does not inspect raw
 captures or run the lab. The sample produces two runs with two and one unique
-alerts, respectively. Control outcomes are unavailable in this export until
-independently evidenced outcome records are integrated. Do not commit private
+alerts, respectively. The synthetic fixture also supplies illustrative, independently labeled outcome
+records; missing planned outcomes remain untested. Do not commit private
 inputs or generated summaries.
 
 ## Offline validation and dashboard
@@ -118,7 +118,7 @@ existence, not Markdown anchors or external sites. Open
 [the dashboard](../../dashboard/index.html) locally and select `summary.json`.
 The sample has two baseline alerts and one hardened alert after deduplication;
 all are synthetic. The filterable timeline and overview require no server.
-Control comparison data is not yet connected to the export. Browser accessibility,
+The export includes synthetic control outcomes; dashboard comparison is pending. Browser accessibility,
 mobile behavior and screenshots have not yet been verified.
 
 The root offline validation workflow runs the first three checks without running

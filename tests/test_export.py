@@ -21,7 +21,7 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(first, output.read_bytes())
             data = json.loads(first)
             self.assertEqual([run["alert_count"] for run in data["runs"]], [2, 1])
-            self.assertIsNone(data["runs"][0]["control_outcomes"])
+            self.assertEqual(data["runs"][0]["control_outcomes"]["scenario"], "baseline")
 
     def test_invalid_input_does_not_echo_content(self):
         with tempfile.TemporaryDirectory() as directory:
