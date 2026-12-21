@@ -21,7 +21,7 @@ for comparing controls. Built as a B.Tech major project (Cyber Group 2).
 
 1. Review the architecture below and the [evidence and control matrix](docs/evidence/README.md): rule mappings and declared controls are not measured outcomes.
 2. Read the [synthetic incident walkthrough](docs/incident/README.md) and follow its sample event IDs to the fixture.
-3. Generate a local demo with `python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json`, open [the offline dashboard](dashboard/index.html), and select the generated file. Filter the timeline by rule, severity or technique.
+3. Generate a local demo with `python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json`, open [the offline dashboard](dashboard/index.html), and select the generated file. Select a run, filter the timeline, and compare synthetic control outcomes with their evidence IDs.
 
 The demo is synthetic. No real alert coverage or blocked-objective rate is
 established by these records. See the [validation commands and limitations](docs/evidence/README.md#offline-validation-and-dashboard).
@@ -35,6 +35,21 @@ and independent baseline and hardened test results are not tracked here. See the
 [evidence inventory and control matrix](docs/evidence/README.md) for the current
 status and limitations. Configuration and rule mappings alone do not prove an
 observed outcome.
+
+## Offline evidence architecture
+
+```mermaid
+flowchart LR
+    fixture["Sanitized JSON / synthetic fixture"] --> validate["Allowlisted validation"]
+    validate --> export["Deterministic local export"]
+    export --> file["Summary JSON"]
+    file --> dashboard["Offline dashboard file picker"]
+    dashboard --> timeline["Timeline and technique filters"]
+    dashboard --> controls["Control comparison and evidence IDs"]
+```
+
+The [schema guide](docs/schema/README.md) explains optional outcome records,
+missing observations and legacy summaries. The dashboard makes no network requests.
 
 ## Architecture
 

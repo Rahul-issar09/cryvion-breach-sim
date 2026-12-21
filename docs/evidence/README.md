@@ -108,6 +108,7 @@ From the repository root, run:
 ```bash
 python -m unittest discover -s tests -v
 node tests/dashboard.test.js
+node tests/dashboard_dom.test.js
 python tools/check_evidence.py
 python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json
 ```
@@ -118,10 +119,17 @@ existence, not Markdown anchors or external sites. Open
 [the dashboard](../../dashboard/index.html) locally and select `summary.json`.
 The sample has two baseline alerts and one hardened alert after deduplication;
 all are synthetic. The filterable timeline and overview require no server.
-The export includes synthetic control outcomes; dashboard comparison is pending. Browser accessibility,
+The dashboard compares selected baseline and hardened outcomes and displays
+evidence IDs. Browser accessibility,
 mobile behavior and screenshots have not yet been verified.
 
-The root offline validation workflow runs the first three checks without running
+The root offline validation workflow runs the test and reference checks without running
 the lab. A successful workflow was observed for commit `2155e58`; check the
 current commit's Actions run separately. The nested DevSecOps workflow is not
 activated by this workflow.
+
+See the [input and summary schema](../schema/README.md) for fields, validation,
+evidence references and compatibility. The dashboard uses only local assets and
+a file picker. Select an investigation run; use technique or severity controls
+to filter its timeline, and choose baseline and hardened runs for comparison.
+The browser-based visual, keyboard and mobile review remains pending.
