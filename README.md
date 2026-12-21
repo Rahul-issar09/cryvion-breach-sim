@@ -17,6 +17,14 @@ for comparing controls. Built as a B.Tech major project (Cyber Group 2).
 
 ---
 
+## Navigate this project
+
+- [Offline setup and troubleshooting](docs/setup/README.md)
+- [Evidence and control matrix](docs/evidence/README.md)
+- [Synthetic incident report and reviewed PDF](docs/incident/README.md)
+- [Data schema and measurement limits](docs/schema/README.md)
+- [Offline dashboard](dashboard/index.html)
+
 ## Two-minute evidence walkthrough
 
 1. Review the architecture below and the [evidence and control matrix](docs/evidence/README.md): rule mappings and declared controls are not measured outcomes.

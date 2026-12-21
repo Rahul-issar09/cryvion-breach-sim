@@ -47,7 +47,7 @@ def unknown_rules(fixture, rules):
 
 def main():
     errors = []
-    for path in [ROOT / "README.md", ROOT / "docs/evidence/README.md", ROOT / "docs/incident/README.md", ROOT / "docs/schema/README.md"]:
+    for path in [ROOT / "README.md", ROOT / "docs/evidence/README.md", ROOT / "docs/incident/README.md", ROOT / "docs/schema/README.md", ROOT / "docs/setup/README.md"]:
         errors.extend(f"{path.relative_to(ROOT)}: missing {target}" for target in check_links(path))
     unknown = unknown_rules(ROOT / "tests/fixtures/synthetic_alerts.json", ROOT / "detection/wazuh/rules/local_rules.xml")
     errors.extend(f"Unknown custom rule: {rule}" for rule in unknown)
