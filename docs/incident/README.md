@@ -8,7 +8,8 @@ below are synthetic. No raw captures or real incident evidence were used.
 
 A fictional baseline run contains two unique alert records. A separate fictional
 hardened run contains one contextual alert. These records demonstrate how the
-portfolio can present a timeline; they do not prove an intrusion or prevention.
+portfolio can present a timeline and compare illustrative control observations;
+they do not prove an intrusion or prevention.
 
 ## Lab scope and asset aliases
 
@@ -46,6 +47,20 @@ root cause.
 The repository declares a WAF, network segmentation and container restrictions.
 The [control matrix](../evidence/README.md#control-validation-matrix) records
 that independently evidenced baseline and hardened outcomes remain unavailable.
+
+### Illustrative control observations
+
+These sample references exist only as labels in the synthetic fixture. They are
+not real test artifacts or independently verified lab results.
+
+| Planned objective | Synthetic baseline | Synthetic hardened |
+|---|---|---|
+| SQL injection | Allowed / sample-evidence-01 | Blocked / sample-evidence-03 |
+| Lateral movement | Inconclusive / sample-evidence-02 | Untested / no evidence |
+| Data exfiltration | Untested / no evidence | Untested / no evidence |
+
+The sample intentionally leaves observations incomplete. Do not interpret these
+fictional statuses as a measured baseline or control success rate.
 
 ## Revalidation
 
