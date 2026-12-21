@@ -11,3 +11,7 @@ const events = [{severity: 5, rule_id: "100112", technique_ids: ["T1110"]}, {sev
 assert.equal(filterEvents(events, {severity: "5", rule: "100112", technique: "T1110"}).length, 1);
 assert.equal(filterEvents(events, {severity: "", rule: "<img>", technique: "T1110"}).length, 0);
 assert.equal(filterEvents(events, {severity: "", rule: "", technique: ""}).length, 2);
+
+assert.throws(() => validateSummary({...valid, runs: [{...valid.runs[0], alert_count: 1, timeline: [null]}]}));
+const markup = "<img src=x onerror=alert(1)>";
+assert.equal(validateSummary({...valid, source_label: markup}).source_label, markup);

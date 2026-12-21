@@ -8,6 +8,14 @@ function validateSummary(data) {
         run.alert_count < 0 || !run.techniques || !Array.isArray(run.techniques.observed_ids) ||
         !run.techniques.observed_ids.every(id => typeof id === "string") || !Array.isArray(run.timeline) ||
         run.timeline.length !== run.alert_count || run.control_outcomes !== null) throw new Error("Invalid summary");
+    for (const event of run.timeline) {
+      if (!event || typeof event !== "object" || event.run_id !== run.run_id ||
+          typeof event.event_id !== "string" || typeof event.timestamp !== "string" ||
+          typeof event.rule_id !== "string" || !Number.isInteger(event.severity) ||
+          event.severity < 0 || event.severity > 15 ||
+          (event.technique_ids !== undefined && (!Array.isArray(event.technique_ids) ||
+            !event.technique_ids.every(id => typeof id === "string")))) throw new Error("Invalid summary");
+    }
   }
   return data;
 }
@@ -27,6 +35,7 @@ if (typeof document !== "undefined") {
   const timelineStatus = document.getElementById("timeline-status");
   const filters = document.getElementById("filters");
   let events = [];
+  let requestId = 0;
   const line = (parent, tag, value) => {
     const element = document.createElement(tag);
     element.textContent = value;
@@ -47,6 +56,7 @@ if (typeof document !== "undefined") {
   filters.addEventListener("input", renderTimeline);
   filters.addEventListener("reset", () => setTimeout(renderTimeline, 0));
   input.addEventListener("change", async () => {
+    const currentRequest = ++requestId;
     overview.replaceChildren();
     timeline.replaceChildren();
     events = [];
@@ -55,6 +65,7 @@ if (typeof document !== "undefined") {
     try {
       if (!input.files.length) throw new Error("No file");
       const data = validateSummary(JSON.parse(await input.files[0].text()));
+      if (currentRequest !== requestId) return;
       status.textContent = data.source_label + (data.runs.length ? "" : " - no runs");
       events = data.runs.flatMap(run => run.timeline);
       renderTimeline();
@@ -67,6 +78,7 @@ if (typeof document !== "undefined") {
         overview.appendChild(card);
       }
     } catch (_) {
+      if (currentRequest !== requestId) return;
       overview.replaceChildren();
       timeline.replaceChildren();
       events = [];
