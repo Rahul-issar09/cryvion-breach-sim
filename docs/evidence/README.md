@@ -114,8 +114,7 @@ python -m cryvion_data.export tests/fixtures/synthetic_alerts.json summary.json
 ```
 
 The evidence checker prints `Evidence links and custom rule references passed`
-when its checked local paths and fixture rule IDs are valid. It checks path
-existence, not Markdown anchors or external sites. Open
+when its checked local paths and fixture rule IDs are valid. It checks relative paths and Markdown heading fragments, not external sites. Open
 [the dashboard](../../dashboard/index.html) locally and select `summary.json`.
 The sample has two baseline alerts and one hardened alert after deduplication;
 all are synthetic. The filterable timeline and overview require no server.
