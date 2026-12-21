@@ -8,9 +8,13 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Cryvion offline evidence</h1>
-    <p>Load a summary generated from sanitized data. Synthetic data is illustrative, not lab evidence.</p>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <header class="masthead"><span class="brand-mark" aria-hidden="true">C</span><div><strong>CRYVION</strong><span> / EVIDENCE OPERATIONS</span></div><span class="offline">OFFLINE WORKSPACE</span></header>
+  <main id="main">
+    <p class="eyebrow">SECURITY OPERATIONS / INVESTIGATION</p>
+    <h1>Evidence dashboard</h1>
+    <p class="intro">Explore sanitized alerts, observed techniques and independently recorded control outcomes.</p>
+    <p class="notice"><strong>Data provenance matters.</strong> Synthetic data is illustrative, not lab evidence. The selected file's source label appears below.</p>
     <label for="summary">Summary JSON</label>
     <input id="summary" type="file" accept="application/json,.json">
     <p id="status" role="status">Choose a summary to begin.</p>
