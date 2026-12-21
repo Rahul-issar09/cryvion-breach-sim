@@ -1,8 +1,13 @@
 const assert = require("node:assert/strict");
-const { validateSummary } = require("../dashboard/app.js");
+const { validateSummary, filterEvents } = require("../dashboard/app.js");
 const valid = {schema_version: 1, source_label: "Synthetic", runs: [{run_id: "sample", alert_count: 0, techniques: {observed_ids: []}, timeline: [], control_outcomes: null}]};
 assert.equal(validateSummary(valid), valid);
 for (const value of [null, {}, {...valid, schema_version: 2}, {...valid, runs: [{...valid.runs[0], alert_count: 1}]}]) {
   assert.throws(() => validateSummary(value));
 }
 console.log("Dashboard summary validation passed");
+
+const events = [{severity: 5, rule_id: "100112", technique_ids: ["T1110"]}, {severity: 4, rule_id: "<img>", technique_ids: []}];
+assert.equal(filterEvents(events, {severity: "5", rule: "100112", technique: "T1110"}).length, 1);
+assert.equal(filterEvents(events, {severity: "", rule: "<img>", technique: "T1110"}).length, 0);
+assert.equal(filterEvents(events, {severity: "", rule: "", technique: ""}).length, 2);

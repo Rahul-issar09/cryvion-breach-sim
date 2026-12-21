@@ -15,6 +15,15 @@
     <input id="summary" type="file" accept="application/json,.json">
     <p id="status" role="status">Choose a summary to begin.</p>
     <section id="overview" aria-label="Run overview"></section>
+    <h2>Security timeline</h2>
+    <form id="filters">
+      <label for="severity">Severity (exact)</label><input id="severity" type="number" min="0" max="15">
+      <label for="rule">Rule ID (exact)</label><input id="rule" type="text">
+      <label for="technique">Technique ID (exact)</label><input id="technique" type="text">
+      <button type="reset">Reset filters</button>
+    </form>
+    <p id="timeline-status" role="status">Load a summary to view the timeline.</p>
+    <section id="timeline" aria-label="Filtered timeline"></section>
   </main>
 </body>
 </html>
