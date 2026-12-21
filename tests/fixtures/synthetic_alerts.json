@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "source_label": "Synthetic sample data — not lab evidence",
+  "alerts": [
+    {"run_id": "sample-baseline", "event_id": "event-02", "timestamp": "2026-01-01T12:01:00Z", "rule_id": "100112", "technique_ids": ["T1110"], "severity": 5, "source_type": "synthetic"},
+    {"run_id": "sample-baseline", "event_id": "event-01", "timestamp": "2026-01-01T12:00:00Z", "rule_id": "100110", "technique_ids": ["T1190"], "severity": 10, "source_type": "synthetic"},
+    {"run_id": "sample-baseline", "event_id": "event-01", "timestamp": "2026-01-01T12:00:00Z", "rule_id": "100110", "technique_ids": ["T1190"], "severity": 10, "source_type": "synthetic"},
+    {"run_id": "sample-hardened", "event_id": "event-01", "timestamp": "2026-01-01T12:00:00Z", "rule_id": "100115", "severity": 4, "source_type": "synthetic"}
+  ]
+}
