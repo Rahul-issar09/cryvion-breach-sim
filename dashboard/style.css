@@ -1,0 +1,8 @@
+:root { font-family: system-ui, sans-serif; color: #172b3a; background: #f4f7f8; }
+body { margin: 0; }
+main { max-width: 64rem; margin: auto; padding: 1.5rem; }
+section { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+article { background: white; border: 1px solid #c4d1d8; border-radius: .5rem; padding: 1rem; overflow-wrap: anywhere; }
+label { display: block; font-weight: bold; margin-block: 1rem .4rem; }
+input { max-width: 100%; }
+:focus-visible { outline: 3px solid #005ea8; outline-offset: 2px; }
