@@ -3,12 +3,11 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Wazuh](https://img.shields.io/badge/SIEM-Wazuh-005792)
 ![MITRE ATT&CK](https://img.shields.io/badge/Mapped%20to-MITRE%20ATT%26CK-c0392b)
-![Status](https://img.shields.io/badge/status-complete-2ecc71)
 
 A self-contained, Docker-based lab that runs a **full multi-stage breach** against a
-realistic containerized enterprise, **detects** it with a SIEM mapped to MITRE
-ATT&CK, **investigates** it forensically, and then **re-architects** the environment
-so the *same attack is blocked*. Built as a B.Tech major project (Cyber Group 2).
+realistic containerized enterprise, uses a SIEM mapped to MITRE
+ATT&CK, supports forensic investigation, and includes a hardened environment
+for comparing controls. Built as a B.Tech major project (Cyber Group 2).
 
 > ⚠️ **Educational / authorized lab use only.** This repository contains
 > *intentionally vulnerable* code, offensive tooling, and a deliberately weak
@@ -20,18 +19,13 @@ so the *same attack is blocked*. Built as a B.Tech major project (Cyber Group 2)
 
 ## What it demonstrates
 
-Same attack, two architectures, opposite outcomes:
-
-| | Vulnerable stack | Hardened stack |
-|---|---|---|
-| SQLi auth bypass | ✅ succeeds | ⛔ blocked |
-| RCE (command injection) | ✅ root shell | ⛔ blocked |
-| PII exfiltration | ✅ data stolen | ⛔ blocked |
-| Lateral movement | ✅ pivot succeeds | ⛔ blocked (segmentation) |
-| Container breakout | ✅ socket exposed | ⛔ no socket |
-
-**6 ATT&CK techniques detected** by the SIEM; **8/8 damaging objectives blocked**
-after hardening.
+The repository describes a vulnerable baseline and a hardened configuration for
+comparing defensive controls. The existing claims of six detected ATT&CK
+techniques and eight blocked objectives remain **unverified**: sanitized alerts
+and independent baseline and hardened test results are not tracked here. See the
+[evidence inventory and control matrix](docs/evidence/README.md) for the current
+status and limitations. Configuration and rule mappings alone do not prove an
+observed outcome.
 
 ## Architecture
 
@@ -68,8 +62,8 @@ flowchart LR
 
 The **web-app is dual-homed** (`dmz_net` + `internal_net`): the attacker can reach
 only the DMZ, but the web tier bridges into the internal zone — so a single web
-compromise reaches the database and the internal host. The hardened design removes
-this flaw with Zero-Trust micro-segmentation.
+compromise reaches the database and the internal host. The hardened configuration declares
+a different network segmentation design.
 
 ## Tech stack
 
@@ -142,7 +136,7 @@ printf 'a-strong-root-password' > secrets/mysql_root_password.txt
 
 docker compose down
 docker compose -f docker-compose.hardened.yml up -d --build
-# re-run the same attack — it is now blocked:
+# re-run only in an authorized lab; verify each outcome independently:
 docker compose -f docker-compose.hardened.yml exec attacker bash /scripts/run-attack.sh
 ```
 
