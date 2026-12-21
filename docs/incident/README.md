@@ -1,5 +1,7 @@
 # Cryvion incident report: synthetic walkthrough
 
+A [reviewed PDF copy](Cryvion-Incident-Report.pdf) is also available.
+
 **Illustrative only:** This report describes the repository's sample records, not
 an observed incident or a measured control result. All timestamps and identifiers
 below are synthetic. No raw captures or real incident evidence were used.
