@@ -15,5 +15,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Dashboard logic tests
         run: node tests/dashboard.test.js
+      - name: Dashboard rendering checks
+        run: node tests/dashboard_dom.test.js
       - name: Evidence references
         run: python3 tools/check_evidence.py

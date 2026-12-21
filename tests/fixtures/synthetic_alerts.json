@@ -2,9 +2,94 @@
   "schema_version": 1,
   "source_label": "Synthetic sample data — not lab evidence",
   "alerts": [
-    {"run_id": "sample-baseline", "event_id": "event-02", "timestamp": "2026-01-01T12:01:00Z", "rule_id": "100112", "technique_ids": ["T1110"], "severity": 5, "source_type": "synthetic"},
-    {"run_id": "sample-baseline", "event_id": "event-01", "timestamp": "2026-01-01T12:00:00Z", "rule_id": "100110", "technique_ids": ["T1190"], "severity": 10, "source_type": "synthetic"},
-    {"run_id": "sample-baseline", "event_id": "event-01", "timestamp": "2026-01-01T12:00:00Z", "rule_id": "100110", "technique_ids": ["T1190"], "severity": 10, "source_type": "synthetic"},
-    {"run_id": "sample-hardened", "event_id": "event-01", "timestamp": "2026-01-01T12:00:00Z", "rule_id": "100115", "severity": 4, "source_type": "synthetic"}
+    {
+      "run_id": "sample-baseline",
+      "event_id": "event-02",
+      "timestamp": "2026-01-01T12:01:00Z",
+      "rule_id": "100112",
+      "technique_ids": [
+        "T1110"
+      ],
+      "severity": 5,
+      "source_type": "synthetic"
+    },
+    {
+      "run_id": "sample-baseline",
+      "event_id": "event-01",
+      "timestamp": "2026-01-01T12:00:00Z",
+      "rule_id": "100110",
+      "technique_ids": [
+        "T1190"
+      ],
+      "severity": 10,
+      "source_type": "synthetic"
+    },
+    {
+      "run_id": "sample-baseline",
+      "event_id": "event-01",
+      "timestamp": "2026-01-01T12:00:00Z",
+      "rule_id": "100110",
+      "technique_ids": [
+        "T1190"
+      ],
+      "severity": 10,
+      "source_type": "synthetic"
+    },
+    {
+      "run_id": "sample-hardened",
+      "event_id": "event-01",
+      "timestamp": "2026-01-01T12:00:00Z",
+      "rule_id": "100115",
+      "severity": 4,
+      "source_type": "synthetic"
+    }
+  ],
+  "control_runs": [
+    {
+      "run_id": "sample-baseline",
+      "scenario": "baseline",
+      "objectives": [
+        "sql-injection",
+        "lateral-movement",
+        "data-exfiltration"
+      ],
+      "records": [
+        {
+          "objective": "sql-injection",
+          "outcome": "allowed",
+          "evidence_id": "sample-evidence-01",
+          "independent": true
+        },
+        {
+          "objective": "lateral-movement",
+          "outcome": "inconclusive",
+          "evidence_id": "sample-evidence-02",
+          "independent": true
+        }
+      ]
+    },
+    {
+      "run_id": "sample-hardened",
+      "scenario": "hardened",
+      "objectives": [
+        "sql-injection",
+        "lateral-movement",
+        "data-exfiltration"
+      ],
+      "records": [
+        {
+          "objective": "sql-injection",
+          "outcome": "blocked",
+          "evidence_id": "sample-evidence-03",
+          "independent": true
+        },
+        {
+          "objective": "lateral-movement",
+          "outcome": "untested",
+          "evidence_id": "",
+          "independent": false
+        }
+      ]
+    }
   ]
 }

@@ -8,13 +8,26 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Cryvion offline evidence</h1>
-    <p>Load a summary generated from sanitized data. Synthetic data is illustrative, not lab evidence.</p>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <header class="masthead"><span class="brand-mark" aria-hidden="true">C</span><div><strong>CRYVION</strong><span> / EVIDENCE OPERATIONS</span></div><span class="offline">OFFLINE WORKSPACE</span></header>
+  <main id="main">
+    <p class="eyebrow">SECURITY OPERATIONS / INVESTIGATION</p>
+    <h1>Evidence dashboard</h1>
+    <p class="intro">Explore sanitized alerts, observed techniques and independently recorded control outcomes.</p>
+    <p class="notice"><strong>Data provenance matters.</strong> Synthetic data is illustrative, not lab evidence. The selected file's source label appears below.</p>
     <label for="summary">Summary JSON</label>
     <input id="summary" type="file" accept="application/json,.json">
     <p id="status" role="status">Choose a summary to begin.</p>
+    <label for="active-run">Investigation run</label><select id="active-run"></select>
     <section id="overview" aria-label="Run overview"></section>
+    <h2>MITRE ATT&amp;CK coverage</h2><div id="coverage" class="chart">Select a run to view observed techniques.</div>
+    <h2>Severity distribution</h2><p>Choose a severity to filter the investigation timeline.</p><div id="severity-chart" class="chart"></div>
+    <h2>Incident summary</h2><p id="incident-summary">No run selected.</p>
+    <h2>Control comparison</h2>
+    <label for="baseline-run">Baseline run</label><select id="baseline-run"></select>
+    <label for="hardened-run">Hardened run</label><select id="hardened-run"></select>
+    <p id="comparison-status" role="status">Load a summary to compare outcomes.</p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Objective</th><th scope="col">Baseline / evidence</th><th scope="col">Hardened / evidence</th></tr></thead><tbody id="comparison"></tbody></table></div>
     <h2>Security timeline</h2>
     <form id="filters">
       <label for="severity">Severity (exact)</label><input id="severity" type="number" min="0" max="15">

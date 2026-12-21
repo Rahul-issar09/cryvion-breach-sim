@@ -10,13 +10,31 @@ ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 
+def heading_anchors(path):
+    anchors = set()
+    counts = {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        match = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)
+        if not match:
+            continue
+        heading = re.sub(r"[^\w\s-]", "", match.group(1).lower())
+        slug = re.sub(r"\s", "-", heading)
+        count = counts.get(slug, 0)
+        counts[slug] = count + 1
+        anchors.add(slug if count == 0 else f"{slug}-{count}")
+    return anchors
+
+
 def check_links(path):
     missing = []
     for target in LINK.findall(path.read_text(encoding="utf-8-sig")):
-        target = target.split("#", 1)[0]
-        if not target or "://" in target or target.startswith("mailto:"):
+        if "://" in target or target.startswith("mailto:"):
             continue
-        if not (path.parent / unquote(target)).exists():
+        location, _, fragment = target.partition("#")
+        destination = path.parent / unquote(location) if location else path
+        if not destination.exists():
+            missing.append(target)
+        elif fragment and destination.suffix.lower() == ".md" and unquote(fragment) not in heading_anchors(destination):
             missing.append(target)
     return missing
 
@@ -29,7 +47,7 @@ def unknown_rules(fixture, rules):
 
 def main():
     errors = []
-    for path in [ROOT / "README.md", ROOT / "docs/evidence/README.md", ROOT / "docs/incident/README.md"]:
+    for path in [ROOT / "README.md", ROOT / "docs/evidence/README.md", ROOT / "docs/incident/README.md", ROOT / "docs/schema/README.md", ROOT / "docs/setup/README.md"]:
         errors.extend(f"{path.relative_to(ROOT)}: missing {target}" for target in check_links(path))
     unknown = unknown_rules(ROOT / "tests/fixtures/synthetic_alerts.json", ROOT / "detection/wazuh/rules/local_rules.xml")
     errors.extend(f"Unknown custom rule: {rule}" for rule in unknown)
