@@ -1,5 +1,8 @@
 "use strict";
 
+const identifierPattern = /^[A-Za-z0-9_.-]{1,80}$/;
+const techniquePattern = /^T\d{4}(?:\.\d{3})?$/;
+
 function validateOutcomes(value) {
   if (value === null) return;
   if (!value || typeof value !== "object" || !["baseline", "hardened"].includes(value.scenario) ||
@@ -8,9 +11,9 @@ function validateOutcomes(value) {
   const counts = {blocked: 0, allowed: 0, inconclusive: 0, untested: 0};
   const seen = new Set();
   for (const entry of value.objectives) {
-    if (!entry || typeof entry.objective !== "string" || !entry.objective || seen.has(entry.objective) ||
+    if (!entry || typeof entry.objective !== "string" || !identifierPattern.test(entry.objective) || seen.has(entry.objective) ||
         !Object.hasOwn(counts, entry.outcome) || typeof entry.evidence_id !== "string" ||
-        typeof entry.independent !== "boolean" ||
+        (entry.evidence_id !== "" && !identifierPattern.test(entry.evidence_id)) || typeof entry.independent !== "boolean" ||
         (["blocked", "allowed"].includes(entry.outcome) && (!entry.evidence_id || !entry.independent))) throw new Error("Invalid outcomes");
     seen.add(entry.objective);
     counts[entry.outcome]++;
@@ -22,20 +25,30 @@ function validateOutcomes(value) {
 function validateSummary(data) {
   if (!data || typeof data !== "object" || data.schema_version !== 1 ||
       typeof data.source_label !== "string" || !Array.isArray(data.runs)) throw new Error("Invalid summary");
+  const runIds = new Set();
   for (const run of data.runs) {
-    if (!run || typeof run.run_id !== "string" || !Number.isInteger(run.alert_count) ||
+    if (!run || typeof run.run_id !== "string" || !identifierPattern.test(run.run_id) || runIds.has(run.run_id) || !Number.isInteger(run.alert_count) ||
         run.alert_count < 0 || !run.techniques || !Array.isArray(run.techniques.observed_ids) ||
-        !run.techniques.observed_ids.every(id => typeof id === "string") || !Array.isArray(run.timeline) ||
+        !run.techniques.observed_ids.every(id => typeof id === "string" && techniquePattern.test(id)) ||
+        new Set(run.techniques.observed_ids).size !== run.techniques.observed_ids.length || !Array.isArray(run.timeline) ||
         run.timeline.length !== run.alert_count) throw new Error("Invalid summary");
+    runIds.add(run.run_id);
     validateOutcomes(run.control_outcomes);
+    const eventIds = new Set();
+    const observed = new Set();
     for (const event of run.timeline) {
       if (!event || typeof event !== "object" || event.run_id !== run.run_id ||
-          typeof event.event_id !== "string" || typeof event.timestamp !== "string" ||
-          typeof event.rule_id !== "string" || !Number.isInteger(event.severity) ||
+          typeof event.event_id !== "string" || !identifierPattern.test(event.event_id) || eventIds.has(event.event_id) ||
+          typeof event.timestamp !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(event.timestamp) ||
+          Number.isNaN(Date.parse(event.timestamp)) || new Date(event.timestamp).toISOString().replace(".000Z", "Z") !== event.timestamp ||
+          typeof event.rule_id !== "string" || !identifierPattern.test(event.rule_id) || !Number.isInteger(event.severity) ||
           event.severity < 0 || event.severity > 15 ||
           (event.technique_ids !== undefined && (!Array.isArray(event.technique_ids) ||
-            !event.technique_ids.every(id => typeof id === "string")))) throw new Error("Invalid summary");
+            !event.technique_ids.every(id => typeof id === "string" && techniquePattern.test(id))))) throw new Error("Invalid summary");
+      eventIds.add(event.event_id);
+      for (const id of event.technique_ids || []) observed.add(id);
     }
+    if (observed.size !== run.techniques.observed_ids.length || run.techniques.observed_ids.some(id => !observed.has(id))) throw new Error("Invalid summary");
   }
   return data;
 }

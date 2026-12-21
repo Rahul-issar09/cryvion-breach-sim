@@ -30,3 +30,7 @@ const distribution = severityDistribution([{severity: 4}, {severity: 4}, {severi
 assert.equal(distribution[4], 2);
 assert.equal(distribution[10], 1);
 assert.equal(severityDistribution([]).reduce((a, b) => a + b, 0), 0);
+
+assert.throws(() => validateSummary({...valid, runs: [valid.runs[0], valid.runs[0]]}));
+assert.throws(() => validateSummary({...valid, runs: [{...valid.runs[0], techniques: {observed_ids: ["T1110"]}}]}));
+assert.throws(() => validateSummary({...valid, runs: [{...valid.runs[0], control_outcomes: {...outcome, objectives: [{...outcome.objectives[0], evidence_id: "   "}]}}]}));
