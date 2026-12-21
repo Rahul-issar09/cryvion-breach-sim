@@ -1,0 +1,45 @@
+# Evidence and claim inventory
+
+This inventory separates configured detection rules and declared controls from
+recorded outcomes. No sanitized run evidence is tracked in this repository.
+A rule mapping or configuration alone does not establish that an event occurred,
+that an alert fired, or that a control blocked an objective.
+
+## Detection claim
+
+The [project README](../../README.md) claims six detected ATT&CK techniques.
+The [custom rules](../../detection/wazuh/rules/local_rules.xml) explicitly name
+four distinct techniques; built-in rules may cover others, but no sanitized
+alerts are available here to confirm the claim. The six rows below are slots for
+observations, not a reconstruction of the claimed set.
+
+| Technique / claim | Source | Observation | Status | Limitation |
+|---|---|---|---|---|
+| T1190 | [Rule 100110](../../detection/wazuh/rules/local_rules.xml) | Explicit rule mapping | Pending alert evidence | Mapping is not an observed alert. |
+| T1059 | [Rule 100111](../../detection/wazuh/rules/local_rules.xml) | Explicit rule mapping | Pending alert evidence | Mapping is not an observed alert. |
+| T1110 | [Rules 100112 and 100113](../../detection/wazuh/rules/local_rules.xml) | Repeated explicit mapping | Pending alert evidence | Two rules do not establish two techniques. |
+| T1505 | [Rule 100114](../../detection/wazuh/rules/local_rules.xml) | Explicit rule mapping | Pending alert evidence | Mapping is not an observed alert. |
+| Claimed technique 5 | [README claim](../../README.md) | Identity not established by tracked alerts | Pending | Do not infer an ID. |
+| Claimed technique 6 | [README claim](../../README.md) | Identity not established by tracked alerts | Pending | Do not infer an ID. |
+
+## Prevention claim
+
+The README claims eight of eight damaging objectives were blocked. The tracked
+README does not enumerate all eight as independently evidenced outcomes. These
+slots do not assert that the listed examples were the actual eight objectives.
+A downstream stage that was never reached is untested, not independently blocked.
+
+| Claim / example | Source | Observation | Status | Limitation |
+|---|---|---|---|---|
+| SQL injection | [README](../../README.md) | Blocked outcome claimed | Pending | No sanitized baseline and hardened test records. |
+| Command injection | [README](../../README.md) | Blocked outcome claimed | Pending | No sanitized baseline and hardened test records. |
+| Data exfiltration | [README](../../README.md) | Blocked outcome claimed | Pending | No independent downstream test record. |
+| Lateral movement | [README](../../README.md) | Blocked outcome claimed | Pending | No independent downstream test record. |
+| Container breakout | [README](../../README.md) | Socket absent claimed | Pending | Configuration is not a recorded outcome. |
+| Objective slot 6 | [README](../../README.md) | Not identified | Pending | No independently documented outcome. |
+| Objective slot 7 | [README](../../README.md) | Not identified | Pending | No independently documented outcome. |
+| Objective slot 8 | [README](../../README.md) | Not identified | Pending | No independently documented outcome. |
+
+Before promoting a claim, supply sanitized evidence with a run ID, UTC time,
+relevant rule or control, evidence reference and recorded outcome. Keep raw
+captures, credentials and private identifiers out of this repository.
