@@ -60,3 +60,27 @@ in two rules but counts once when considering distinct configured IDs.
 | 100113 | Repeated failed logins | T1110 | [XML](../../detection/wazuh/rules/local_rules.xml) |
 | 100114 | File upload / possible web shell | T1505 | [XML](../../detection/wazuh/rules/local_rules.xml) |
 | 100115 | Successful login (context) | None | [XML](../../detection/wazuh/rules/local_rules.xml) |
+
+## Control validation matrix
+
+Evidence cells are pending until sanitized, independently exercised tests are
+available. Outcomes below are **untested**, not inferred from configuration.
+The final three objectives remain unidentified; no complete denominator can be
+verified from the tracked material.
+
+| Objective | Declared hardened control | Baseline evidence | Hardened evidence | Outcome |
+|---|---|---|---|---|
+| SQL injection | WAF in front of app | Pending | Pending | Untested |
+| Command injection | WAF in front of app | Pending | Pending | Untested |
+| Data exfiltration | WAF and segmented networks | Pending | Pending | Untested |
+| Lateral movement | Separate management network; SSH password authentication disabled | Pending | Pending | Untested |
+| Container breakout | App restrictions and no declared host Docker socket mount | Pending | Pending | Untested |
+| Objective 6 | Not identified | Pending | Pending | Untested |
+| Objective 7 | Not identified | Pending | Pending | Untested |
+| Objective 8 | Not identified | Pending | Pending | Untested |
+
+Control declarations: [hardened Compose configuration](../../docker-compose.hardened.yml)
+and [internal service Dockerfile](../../internal-svc/Dockerfile.hardened).
+An upstream block or unreachable downstream stage is not an independent test of
+that downstream objective. Record blocked, allowed or inconclusive only when
+supported by a test of the specific objective in the relevant run.
